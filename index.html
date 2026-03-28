@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>逆脳 -GyakuNou-</title>
+<meta name="description" content="指示の逆をやれ。1分間、脳を騙し続けろ。">
+<meta property="og:title" content="逆脳 -GyakuNou-">
+<meta property="og:description" content="指示の逆をやれ。1分間、脳を騙し続けろ。ミス3回で終了。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#050507">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--sf:#0e0e12;--sf2:#16161d;--bd:#1e1e28;--tx:#f0f0f5;--tx2:#6e6e80;--tx3:#3a3a4a;--ac:#00d4aa;--acg:rgba(0,212,170,0.15);--dg:#ff4466;--dgg:rgba(255,68,102,0.15);--wn:#ffaa22;--pr:#aa77ff;--bl:#4488ff;--r:16px;--rs:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',-apple-system,sans-serif;color:var(--tx);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes scaleInBig{0%{opacity:0;transform:scale(0)}60%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-6px)}30%{transform:translateX(5px)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+@keyframes feedbackUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(1.1)}}
+@keyframes ringPulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.5);opacity:0}}
+@keyframes countIn{from{opacity:0;transform:scale(2)}to{opacity:1;transform:scale(1)}}
+@keyframes orbF1{0%,100%{transform:translate(0,0)}33%{transform:translate(30px,-20px)}66%{transform:translate(-20px,15px)}}
+@keyframes orbF2{0%,100%{transform:translate(0,0)}33%{transform:translate(-25px,20px)}66%{transform:translate(15px,-25px)}}
+@keyframes orbF3{0%,100%{transform:translate(0,0)}33%{transform:translate(20px,25px)}66%{transform:translate(-30px,-10px)}}
+
+.screen{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex}
+.bg-orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25}
+.o1{width:300px;height:300px;background:var(--ac);top:10%;left:-5%;animation:orbF1 12s ease-in-out infinite}
+.o2{width:250px;height:250px;background:var(--pr);bottom:15%;right:-5%;animation:orbF2 15s ease-in-out infinite}
+.o3{width:200px;height:200px;background:var(--bl);top:50%;left:50%;animation:orbF3 10s ease-in-out infinite}
+
+/* TITLE */
+#T .ct{position:relative;z-index:1;text-align:center;padding:0 32px}
+#T .lg{font-size:clamp(64px,16vw,96px);font-weight:900;letter-spacing:-4px;line-height:1;background:linear-gradient(135deg,var(--tx) 0%,var(--tx2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fadeUp 1s cubic-bezier(.16,1,.3,1)}
+#T .le{font-family:'JetBrains Mono',monospace;font-size:clamp(11px,2.5vw,13px);font-weight:400;color:var(--tx3);letter-spacing:8px;margin-top:8px;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) .05s both}
+#T .tg{margin-top:48px;font-size:clamp(13px,3vw,15px);font-weight:400;color:var(--tx2);line-height:2;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) .15s both}
+#T .tg em{font-style:normal;color:var(--tx);font-weight:600}
+#T .rl{margin-top:32px;display:flex;gap:16px;justify-content:center;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) .25s both}
+.rc{padding:8px 16px;border-radius:100px;background:var(--sf);border:1px solid var(--bd);font-size:12px;font-weight:500;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.rc .dt{width:6px;height:6px;border-radius:50%}
+#T .ba{margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--wn);opacity:.8;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) .3s both}
+.sb{margin-top:48px;width:clamp(200px,50vw,260px);padding:18px 0;font-family:'Inter',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;color:var(--bg);background:var(--ac);border:none;border-radius:100px;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) .4s both}
+.sb::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);background-size:200% 100%;animation:shimmer 3s infinite}
+.sb:active{transform:scale(.96);box-shadow:0 0 40px var(--acg)}
+
+/* TUTORIAL */
+.tov{position:fixed;inset:0;background:rgba(5,5,7,.94);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.tov.on{display:flex}
+.tov h2{font-size:20px;font-weight:700;margin-bottom:32px;animation:fadeUp .5s cubic-bezier(.16,1,.3,1)}
+.trs{display:flex;flex-direction:column;gap:16px;max-width:300px}
+.tr{display:flex;align-items:center;gap:16px;text-align:left;animation:fadeUp .5s cubic-bezier(.16,1,.3,1) both}
+.tr:nth-child(2){animation-delay:.1s}.tr:nth-child(3){animation-delay:.2s}.tr:nth-child(4){animation-delay:.3s}
+.ti{width:44px;height:44px;min-width:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--sf);border:1px solid var(--bd)}
+.tt{font-size:13px;color:var(--tx2);line-height:1.5}.tt strong{color:var(--tx);font-weight:600}
+.tgb{margin-top:40px;padding:14px 48px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--bg);background:var(--ac);border:none;border-radius:100px;cursor:pointer;animation:fadeUp .5s cubic-bezier(.16,1,.3,1) .4s both}
+.tgb:active{transform:scale(.96)}
+
+/* COUNTDOWN */
+#CD .cn{font-family:'JetBrains Mono',monospace;font-size:clamp(72px,20vw,120px);font-weight:700;color:var(--tx)}
+
+/* GAME */
+#G{background:var(--bg)}#G.shake{animation:shake .4s ease-out}
+.hd{position:fixed;top:0;left:0;right:0;padding:16px 20px 12px;display:flex;justify-content:space-between;align-items:center;z-index:50;background:linear-gradient(to bottom,var(--bg) 60%,transparent)}
+.hs{font-family:'JetBrains Mono',monospace;font-size:clamp(28px,7vw,36px);font-weight:700;min-width:48px}
+.hl{display:flex;gap:8px;align-items:center}
+.hli{width:10px;height:10px;border-radius:50%;background:var(--ac);transition:all .4s cubic-bezier(.16,1,.3,1)}
+.hli.x{background:var(--dg);transform:scale(.6);opacity:.4}
+.ht{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,5vw,28px);font-weight:700;color:var(--tx3);min-width:40px;text-align:right;transition:color .3s}
+.ht.u{color:var(--dg)}
+.trw{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(320px,80vw);height:min(320px,80vw);pointer-events:none;z-index:1;opacity:.06}
+.trg{width:100%;height:100%;fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s;transform:rotate(-90deg);transform-origin:center}
+.trg.u{stroke:var(--dg)}
+.cb{position:fixed;top:62px;left:0;right:0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:4px;color:var(--wn);opacity:0;transition:opacity .3s;z-index:50}
+.cb.v{opacity:1}
+.cw{position:relative;z-index:10;text-align:center;padding:0 24px;width:100%;max-width:400px}
+.cl{font-size:clamp(11px,2.5vw,13px);font-weight:500;color:var(--tx3);letter-spacing:2px;margin-bottom:20px;min-height:18px}
+.cc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:clamp(28px,6vw,40px) clamp(20px,4vw,32px);animation:scaleIn .25s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden}
+.cc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.3}
+.cx{font-size:clamp(28px,8vw,48px);font-weight:800;line-height:1.3;transition:color .2s}
+.ct2{position:absolute;bottom:0;left:0;right:0;height:3px;transform-origin:left;border-radius:0 0 var(--r) var(--r)}
+.dp{margin:32px auto 0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;width:min(220px,55vw);height:min(220px,55vw)}
+.db{background:var(--sf);border:1px solid var(--bd);color:var(--tx);font-size:clamp(22px,5.5vw,30px);font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--rs);transition:all .15s;position:relative;overflow:hidden}
+.db:active{background:var(--ac);color:var(--bg);border-color:var(--ac);transform:scale(.92)}
+.tz{position:fixed;bottom:32px;left:0;right:0;text-align:center;font-size:12px;font-weight:500;color:var(--tx3);letter-spacing:3px;animation:pulse 3s infinite}
+.ff{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:clamp(24px,7vw,36px);font-weight:800;pointer-events:none;z-index:200;opacity:0}
+.ff.s{animation:feedbackUp .7s cubic-bezier(.16,1,.3,1) forwards}
+.ff.ok{color:var(--ac)}.ff.ms{color:var(--dg)}
+.sf{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:0;transition:opacity .15s}
+
+/* RESULT */
+#R .ri{text-align:center;padding:0 32px;width:100%;max-width:400px;position:relative;z-index:1}
+.rh{font-size:12px;font-weight:600;color:var(--tx3);letter-spacing:6px;text-transform:uppercase;animation:fadeUp .6s cubic-bezier(.16,1,.3,1)}
+.rr{font-size:clamp(100px,28vw,140px);font-weight:900;line-height:1;margin-top:8px;animation:scaleInBig .8s cubic-bezier(.16,1,.3,1) .15s both;position:relative}
+.rr .rg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:160px;height:160px;border-radius:50%;animation:ringPulse 1.5s ease-out .4s;pointer-events:none}
+.rs2{font-family:'JetBrains Mono',monospace;font-size:clamp(40px,10vw,56px);font-weight:700;color:var(--tx);margin-top:4px;animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .3s both}
+.rs2 .u{font-size:.4em;font-weight:400;color:var(--tx3);margin-left:4px}
+.rst{margin-top:32px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--bd);border-radius:var(--r);overflow:hidden;animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .45s both}
+.si{background:var(--sf);padding:16px 8px;text-align:center}
+.sv{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,5vw,24px);font-weight:700}
+.sl{font-size:10px;font-weight:500;color:var(--tx3);margin-top:4px;letter-spacing:1px}
+.ra{margin-top:40px;display:flex;flex-direction:column;gap:12px;align-items:center;animation:fadeUp .6s cubic-bezier(.16,1,.3,1) .6s both}
+.br{width:clamp(200px,50vw,260px);padding:16px 0;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--bg);background:var(--ac);border:none;border-radius:100px;cursor:pointer;transition:transform .2s}
+.br:active{transform:scale(.96);box-shadow:0 0 30px var(--acg)}
+.bs{width:clamp(200px,50vw,260px);padding:16px 0;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;letter-spacing:2px;color:var(--tx2);background:var(--sf);border:1px solid var(--bd);border-radius:100px;cursor:pointer;transition:transform .2s}
+.bs:active{transform:scale(.96)}
+.bb{margin-top:8px;padding:10px 24px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--tx3);background:none;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="T">
+  <div class="bg-orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+  <div class="ct">
+    <div class="lg">逆脳</div>
+    <div class="le">gyaku-nou</div>
+    <div class="tg">指示の<em>逆</em>をやれ。<br>1分間、脳を騙し続けろ。</div>
+    <div class="rl">
+      <div class="rc"><div class="dt" style="background:var(--ac)"></div>60秒</div>
+      <div class="rc"><div class="dt" style="background:var(--dg)"></div>ミス3回終了</div>
+    </div>
+    <div class="ba" id="ba" style="display:none">BEST <span id="bv">0</span></div>
+    <button class="sb" id="sb">START</button>
+  </div>
+</div>
+
+<div class="tov" id="tu">
+  <h2>遊び方</h2>
+  <div class="trs">
+    <div class="tr"><div class="ti" style="color:var(--dg)">✕</div><div class="tt"><strong>「タップしろ」→ しない</strong><br>指示の逆をやれ</div></div>
+    <div class="tr"><div class="ti" style="color:var(--wn)">⇄</div><div class="tt"><strong>「←を押せ」→ →を押す</strong><br>方向も逆にしろ</div></div>
+    <div class="tr"><div class="ti" style="color:var(--pr)">?</div><div class="tt"><strong>計算がウソならタップ</strong><br>正しければ無視</div></div>
+    <div class="tr"><div class="ti" style="color:var(--bl)">色</div><div class="tt"><strong>文字と色が矛盾</strong><br>問題をよく読め</div></div>
+  </div>
+  <button class="tgb" id="tg">OK</button>
+</div>
+
+<div class="screen" id="CD"><div id="cn" class="cn"></div></div>
+
+<div class="screen" id="G">
+  <div class="sf" id="fl"></div>
+  <div class="hd">
+    <div class="hs" id="sc">0</div>
+    <div class="hl"><div class="hli" id="l0"></div><div class="hli" id="l1"></div><div class="hli" id="l2"></div></div>
+    <div class="ht" id="tm">60</div>
+  </div>
+  <div class="trw"><svg viewBox="0 0 320 320"><circle class="trg" id="tr" cx="160" cy="160" r="155"/></svg></div>
+  <div class="cb" id="co"></div>
+  <div class="cw">
+    <div class="cl" id="lb"></div>
+    <div class="cc" id="cd">
+      <div class="cx" id="ct"></div>
+      <div class="ct2" id="tb"></div>
+    </div>
+    <div class="dp" id="dp" style="display:none">
+      <div></div><button class="db" data-dir="up">↑</button><div></div>
+      <button class="db" data-dir="left">←</button><div></div><button class="db" data-dir="right">→</button>
+      <div></div><button class="db" data-dir="down">↓</button><div></div>
+    </div>
+  </div>
+  <div class="ff" id="fb"></div>
+  <div class="tz" id="tz">TAP</div>
+</div>
+
+<div class="screen" id="R">
+  <div class="bg-orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="ri">
+    <div class="rh" id="rh">TIME UP</div>
+    <div class="rr" id="rk">S<div class="rg" id="rg"></div></div>
+    <div class="rs2" id="rv">0<span class="u">pt</span></div>
+    <div class="rst">
+      <div class="si"><div class="sv" id="s1" style="color:var(--wn)">0</div><div class="sl">MAX COMBO</div></div>
+      <div class="si"><div class="sv" id="s2" style="color:var(--dg)">0</div><div class="sl">MISS</div></div>
+      <div class="si"><div class="sv" id="s3" style="color:var(--ac)">0s</div><div class="sl">SURVIVED</div></div>
+    </div>
+    <div class="ra">
+      <button class="br" id="re">RETRY</button>
+      <button class="bs" id="sh">SHARE</button>
+      <button class="bb" id="bk">タイトルに戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const D=60,M=3,CI=2*Math.PI*155;
+let sc,mi,tl,cm,mx,ch,aw,bs=0,gt,ct,fp=true;
+const $=i=>document.getElementById(i);
+const S=['T','CD','G','R'];
+function sw(n){S.forEach(s=>$(s).classList.remove('active'));$(n).classList.add('active')}
+function vb(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+function gRT(){const v=Math.random()>.5;return{t:'tap',text:v?'タップしろ！':'タップするな！',c:v?'ignore':'tap',col:v?'var(--dg)':'var(--ac)',sub:null}}
+function gD(){const d=[{l:'←',c:'right'},{l:'→',c:'left'},{l:'↑',c:'down'},{l:'↓',c:'up'}][Math.random()*4|0];return{t:'dir',text:d.l+' を押せ！',c:d.c,col:'var(--wn)',sub:'逆を押せ'}}
+function gM(){const a=Math.random()*10+1|0,b=Math.random()*10+1|0;const ops=[{s:'+',r:a+b},{s:'-',r:a-b},{s:'×',r:a*b}];const op=ops[Math.random()*3|0];const lie=Math.random()>.5;const sh=lie?op.r+(Math.random()>.5?1:-1)*(Math.random()*3+1|0):op.r;return{t:'math',text:a+' '+op.s+' '+b+' = '+sh,c:lie?'tap':'ignore',col:'var(--pr)',sub:'ウソならタップ'}}
+function gS(){const cs=[{n:'あか',h:'#ff4466'},{n:'あお',h:'#4488ff'},{n:'みどり',h:'#00d4aa'},{n:'きいろ',h:'#ffaa22'}];const tc=cs[Math.random()*4|0];let dc;do{dc=cs[Math.random()*4|0]}while(dc.n===tc.n);const at=Math.random()>.5;return{t:'stroop',text:tc.n,sc2:dc.h,c:at?'tap':'ignore',col:'var(--tx)',sub:at?'文字が「'+tc.n+'」ならタップ':'色が「'+tc.n+'」ならタップ'}}
+function gC(){const p=['tap','math'];if(sc>=5)p.push('dir');if(sc>=10)p.push('stroop');return{tap:gRT,math:gM,dir:gD,stroop:gS}[p[Math.random()*p.length|0]]()}
+
+function sF(t,x){
+  const f=$('fb');f.className='ff s '+(t==='ok'?'ok':'ms');f.textContent=x;
+  vb(t==='ok'?10:[30,20,30]);
+  const fl=$('fl');
+  if(t==='miss'){$('G').classList.add('shake');fl.style.background='var(--dgg)';fl.style.opacity='1';setTimeout(()=>{$('G').classList.remove('shake');fl.style.opacity='0'},400)}
+  else{fl.style.background='var(--acg)';fl.style.opacity='1';setTimeout(()=>fl.style.opacity='0',200)}
+}
+function uH(){
+  $('sc').textContent=sc;$('tm').textContent=tl;
+  $('tm').className='ht'+(tl<=10?' u':'');
+  for(let i=0;i<M;i++)$('l'+i).className='hli'+(i<mi?' x':'');
+  const r=$('tr');r.style.strokeDasharray=CI;r.style.strokeDashoffset=CI*(1-tl/D);r.className='trg'+(tl<=10?' u':'');
+  const c=$('co');if(cm>=3){c.textContent=cm+' COMBO';c.classList.add('v')}else c.classList.remove('v');
+}
+function rC(){
+  $('lb').textContent=ch.sub||'';
+  const t=$('ct');t.textContent=ch.text;t.style.color=ch.t==='stroop'?ch.sc2:ch.col;
+  $('dp').style.display=ch.t==='dir'?'grid':'none';
+  $('tz').style.display=ch.t==='dir'?'none':'block';
+  const cd=$('cd');cd.style.animation='none';void cd.offsetHeight;cd.style.animation='scaleIn .25s cubic-bezier(.16,1,.3,1)';
+  const sp=Math.max(1000,2500-sc*60),b=$('tb');
+  b.style.transition='none';b.style.transform='scaleX(1)';b.style.background=tl<=10?'var(--dg)':'var(--ac)';
+  void b.offsetHeight;b.style.transition='transform '+sp+'ms linear';b.style.transform='scaleX(0)';
+}
+function nC(){
+  ch=gC();aw=false;rC();
+  const sp=Math.max(1000,2500-sc*60);
+  clearTimeout(ct);ct=setTimeout(()=>{
+    if(aw)return;aw=true;
+    if(ch.c==='tap'||ch.t==='dir'){mi++;cm=0;sF('miss','TIME OUT');uH();if(mi>=M){eG();return}}
+    else{sc++;cm++;if(cm>mx)mx=cm;sF('ok','NICE');uH()}
+    nC();
+  },sp);
+}
+function hA(a){
+  if(aw||!ch)return;aw=true;clearTimeout(ct);
+  if(a===ch.c){sc++;cm++;if(cm>mx)mx=cm;sF('ok',cm>=5?cm+'COMBO':'GOOD')}
+  else{mi++;cm=0;sF('miss',ch.t==='dir'?'逆だろ！':'MISS')}
+  uH();if(mi>=M){eG();return}nC();
+}
+function eG(){
+  clearInterval(gt);clearTimeout(ct);
+  if(sc>bs){bs=sc;try{localStorage.setItem('gn_best',bs)}catch(e){}}
+  const rk=sc>=30?'S':sc>=20?'A':sc>=15?'B':sc>=10?'C':'D';
+  const rc={S:'#ffaa22',A:'#00d4aa',B:'#4488ff',C:'#aa77ff',D:'#6e6e80'}[rk];
+  $('rh').textContent=mi>=M?'BRAIN CRASHED':'TIME UP';
+  const r=$('rk');r.textContent=rk;r.style.color=rc;r.style.textShadow='0 0 80px '+rc+'60';
+  $('rg').style.border='2px solid '+rc;
+  $('rv').innerHTML=sc+'<span class="u">pt</span>';
+  $('s1').textContent=mx;$('s2').textContent=mi;$('s3').textContent=(D-tl)+'s';
+  sw('R');
+}
+function cD(cb){
+  sw('CD');let c=3;const el=$('cn');
+  function tk(){if(c<=0){cb();return}el.textContent=c;el.style.animation='none';void el.offsetHeight;el.style.animation='countIn .5s cubic-bezier(.16,1,.3,1)';vb(10);c--;setTimeout(tk,700)}tk();
+}
+function sG(){
+  sc=0;mi=0;tl=D;cm=0;mx=0;aw=false;
+  const go=()=>{sw('G');uH();nC();clearInterval(gt);gt=setInterval(()=>{tl--;uH();if(tl<=0)eG()},1000)};
+  if(fp){$('tu').classList.add('on');$('tg').onclick=()=>{$('tu').classList.remove('on');fp=false;cD(go)}}else cD(go);
+}
+
+$('sb').addEventListener('click',sG);
+$('re').addEventListener('click',sG);
+$('bk').addEventListener('click',()=>{if(bs>0){$('ba').style.display='block';$('bv').textContent=bs}sw('T')});
+$('sh').addEventListener('click',()=>{
+  const rk=sc>=30?'S':sc>=20?'A':sc>=15?'B':sc>=10?'C':'D';
+  const br='■'.repeat(Math.min(sc,20))+'□'.repeat(Math.max(0,20-sc));
+  const tx='🧠 逆脳 -GyakuNou-\n\nRank: '+rk+' | Score: '+sc+'pt\n'+br+'\nCombo: '+mx+' | Miss: '+mi+'\n\n脳がバグるゲーム';
+  if(navigator.share)navigator.share({text:tx});
+  else navigator.clipboard.writeText(tx).then(()=>{const b=$('sh');b.textContent='COPIED!';setTimeout(()=>b.textContent='SHARE',1500)});
+});
+$('G').addEventListener('click',function(e){if(e.target.classList.contains('db'))return;if(ch&&ch.t!=='dir')hA('tap')});
+document.querySelectorAll('.db').forEach(b=>{b.addEventListener('click',function(e){e.stopPropagation();hA(this.dataset.dir)})});
+try{const b=localStorage.getItem('gn_best');if(b){bs=+b;$('ba').style.display='block';$('bv').textContent=bs}}catch(e){}
+})();
+</script>
+</body>
+</html>
