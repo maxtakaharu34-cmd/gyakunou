@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>逆脳 -GyakuNou-</title>
+<meta name="description" content="指示の逆をやれ。1分間、脳を騙し続けろ。">
+<meta property="og:title" content="逆脳 -GyakuNou-">
+<meta property="og:description" content="指示の逆をやれ。1分間、脳を騙し続けろ。ミス3回で終了。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0f;font-family:'Courier New','Menlo',monospace;color:#e0e0e0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(2px,-2px)}60%{transform:translate(-1px,-1px)}80%{transform:translate(1px,1px)}100%{transform:translate(0)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes colorCycle{0%{color:#ff3b5c}25%{color:#00e5a0}50%{color:#ffb800}75%{color:#a78bfa}100%{color:#ff3b5c}}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes feedbackPop{from{transform:scale(.8) translateY(0);opacity:1}to{transform:scale(1.2) translateY(-30px);opacity:0}}
+@keyframes rankPop{0%{transform:scale(0);opacity:0}50%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+#app{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .05s}
+#app.shake{animation:glitch .3s}
+.flash{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:100;transition:opacity .2s}
+.screen{display:none;text-align:center;width:100%;padding:0 20px}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
+
+/* Title */
+#title-screen .logo{font-size:clamp(48px,12vw,80px);font-weight:900;letter-spacing:-2px;line-height:1;animation:colorCycle 3s infinite,glitch .3s infinite;text-shadow:0 0 40px rgba(255,59,92,.5)}
+#title-screen .sub{font-size:clamp(14px,3vw,18px);color:#666;margin-top:8px;letter-spacing:4px}
+#title-screen .desc{margin-top:40px;font-size:clamp(12px,2.5vw,14px);color:#555;line-height:2}
+#title-screen .desc .hl{color:#ff3b5c}
+.best-score{margin-top:16px;font-size:13px;color:#ffb800}
+.scanline{position:absolute;top:0;left:0;right:0;height:2px;background:rgba(0,229,160,.15);animation:scanline 3s linear infinite;pointer-events:none}
+.start-btn{margin-top:48px;padding:16px 48px;font-size:clamp(16px,4vw,20px);font-weight:700;font-family:inherit;background:transparent;color:#00e5a0;border:2px solid #00e5a0;cursor:pointer;letter-spacing:2px;animation:pulse 2s infinite;transition:all .2s}
+.start-btn:hover,.start-btn:active{background:#00e5a0;color:#0a0a0f}
+
+/* Game */
+#game-screen .hud{position:fixed;top:0;left:0;right:0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:50;background:linear-gradient(to bottom,#0a0a0f,transparent)}
+.hud .score{font-size:clamp(24px,6vw,32px);font-weight:900;color:#fff}
+.hud .lives{display:flex;gap:6px}
+.hud .life{width:12px;height:12px;border-radius:50%;background:#333;transition:all .3s}
+.hud .life.lost{background:#ff3b5c;box-shadow:0 0 8px #ff3b5c}
+.hud .timer{font-size:clamp(20px,5vw,28px);font-weight:700;color:#666}
+.hud .timer.urgent{color:#ff3b5c;animation:glitch .2s infinite}
+.time-bar-bg{position:fixed;top:48px;left:0;right:0;height:3px;background:#1a1a2e;z-index:50}
+.time-bar{height:100%;background:linear-gradient(90deg,#00e5a0,#00b894);transition:width 1s linear,background .3s}
+.time-bar.urgent{background:linear-gradient(90deg,#ff3b5c,#ff6b81)}
+.combo-display{position:fixed;top:60px;left:0;right:0;text-align:center;font-size:13px;color:#ffb800;letter-spacing:3px;text-shadow:0 0 10px rgba(255,184,0,.5);display:none}
+.combo-display.visible{display:block}
+.challenge-area{text-align:center;animation:popIn .2s ease-out}
+.challenge-sub{font-size:clamp(11px,2.5vw,13px);color:#555;margin-bottom:12px;letter-spacing:1px}
+.challenge-text{font-size:clamp(32px,10vw,56px);font-weight:900;line-height:1.2}
+.dir-grid{margin:40px auto 0;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:8px;width:min(240px,60vw);height:min(240px,60vw)}
+.dir-btn{background:#1a1a2e;border:1px solid #333;color:#fff;font-size:clamp(20px,5vw,28px);font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background .1s}
+.dir-btn:active{background:#333}
+.tap-hint{position:fixed;bottom:40px;left:0;right:0;text-align:center;font-size:12px;color:#333;letter-spacing:2px}
+.feedback{position:fixed;top:35%;left:0;right:0;text-align:center;font-size:clamp(20px,6vw,32px);font-weight:900;animation:feedbackPop .6s ease-out forwards;pointer-events:none;z-index:200;display:none}
+.feedback.visible{display:block}
+.feedback.ok{color:#00e5a0;text-shadow:0 0 20px rgba(0,229,160,.5)}
+.feedback.miss{color:#ff3b5c;text-shadow:0 0 20px rgba(255,59,92,.5)}
+
+/* Result */
+#result-screen .label{font-size:14px;color:#666;letter-spacing:4px;margin-bottom:24px}
+#result-screen .rank{font-size:clamp(80px,20vw,120px);font-weight:900;animation:rankPop .6s ease-out}
+#result-screen .final-score{font-size:clamp(36px,8vw,48px);font-weight:700;margin-top:8px;color:#fff}
+#result-screen .final-score span{font-size:.5em;color:#666}
+#result-screen .stats{margin-top:24px;font-size:13px;color:#555;line-height:2.2}
+.btn-row{margin-top:40px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.retry-btn{padding:14px 36px;font-size:16px;font-weight:700;font-family:inherit;background:#00e5a0;color:#0a0a0f;border:none;cursor:pointer;letter-spacing:1px}
+.share-btn{padding:14px 36px;font-size:16px;font-weight:700;font-family:inherit;background:transparent;color:#fff;border:2px solid #333;cursor:pointer;letter-spacing:1px}
+.back-btn{margin-top:16px;padding:8px 20px;font-size:12px;font-family:inherit;background:transparent;color:#444;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="flash" id="flash"></div>
+
+  <!-- TITLE -->
+  <div class="screen active" id="title-screen">
+    <div class="scanline"></div>
+    <div style="animation:fadeIn .8s ease-out">
+      <div class="logo">逆脳</div>
+      <div class="sub">GYAKU-NOU</div>
+      <div class="desc">
+        <div>指示の<span class="hl">逆</span>をやれ。</div>
+        <div>1分間、脳を騙し続けろ。</div>
+        <div class="hl" style="margin-top:4px">ミス3回で終了</div>
+      </div>
+      <div class="best-score" id="best-label" style="display:none">BEST: <span id="best-val">0</span></div>
+      <button class="start-btn" id="start-btn">START</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen" id="game-screen">
+    <div class="hud">
+      <div class="score" id="hud-score">0</div>
+      <div class="lives" id="hud-lives">
+        <div class="life" id="life0"></div>
+        <div class="life" id="life1"></div>
+        <div class="life" id="life2"></div>
+      </div>
+      <div class="timer" id="hud-timer">60</div>
+    </div>
+    <div class="time-bar-bg"><div class="time-bar" id="time-bar"></div></div>
+    <div class="combo-display" id="combo-display"></div>
+    <div class="challenge-area" id="challenge-area">
+      <div class="challenge-sub" id="challenge-sub"></div>
+      <div class="challenge-text" id="challenge-text"></div>
+      <div class="dir-grid" id="dir-grid" style="display:none">
+        <div></div><button class="dir-btn" data-dir="up">↑</button><div></div>
+        <button class="dir-btn" data-dir="left">←</button><div></div><button class="dir-btn" data-dir="right">→</button>
+        <div></div><button class="dir-btn" data-dir="down">↓</button><div></div>
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="tap-hint" id="tap-hint">画面をタップ</div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="result-screen">
+    <div style="animation:fadeIn .6s ease-out">
+      <div class="label" id="result-label">TIME UP</div>
+      <div class="rank" id="result-rank">S</div>
+      <div class="final-score" id="result-score">0<span> pt</span></div>
+      <div class="stats" id="result-stats"></div>
+      <div class="btn-row">
+        <button class="retry-btn" id="retry-btn">RETRY</button>
+        <button class="share-btn" id="share-btn">SHARE</button>
+      </div>
+      <button class="back-btn" id="back-btn">タイトルに戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const DURATION=60,MAX_MISS=3;
+  let score,misses,timeLeft,combo,maxCombo,challenge,answered,bestScore=0;
+  let gameTimer,challengeTimer,fbTimer;
+
+  // DOM
+  const $=id=>document.getElementById(id);
+  const screens={title:$('title-screen'),game:$('game-screen'),result:$('result-screen')};
+  const flash=$('flash');
+
+  function showScreen(name){
+    Object.values(screens).forEach(s=>s.classList.remove('active'));
+    screens[name].classList.add('active');
+  }
+
+  // Challenges
+  function genReverseTap(){
+    const inv=Math.random()>.5;
+    return{type:'reverseTap',text:inv?'タップしろ！':'タップするな！',correct:inv?'ignore':'tap',color:inv?'#ff3b5c':'#00e5a0',sub:null};
+  }
+  function genReverseDir(){
+    const d=[{l:'←',c:'right'},{l:'→',c:'left'},{l:'↑',c:'down'},{l:'↓',c:'up'}][Math.random()*4|0];
+    return{type:'dir',text:d.l+' を押せ！',correct:d.c,color:'#ffb800',sub:'（逆を押せ）'};
+  }
+  function genMath(){
+    const a=Math.random()*10+1|0,b=Math.random()*10+1|0;
+    const ops=[{s:'+',r:a+b},{s:'-',r:a-b},{s:'×',r:a*b}];
+    const op=ops[Math.random()*3|0];
+    const lie=Math.random()>.5;
+    const shown=lie?op.r+(Math.random()>.5?1:-1)*(Math.random()*3+1|0):op.r;
+    return{type:'math',text:a+' '+op.s+' '+b+' = '+shown,correct:lie?'tap':'ignore',color:'#a78bfa',sub:'ウソならタップ！'};
+  }
+  function genStroop(){
+    const cs=[{n:'あか',h:'#ff3b5c'},{n:'あお',h:'#3b82f6'},{n:'みどり',h:'#00e5a0'},{n:'きいろ',h:'#ffb800'}];
+    const tc=cs[Math.random()*4|0];
+    let dc;do{dc=cs[Math.random()*4|0]}while(dc.n===tc.n);
+    const askText=Math.random()>.5;
+    return{type:'stroop',text:tc.n,stroopColor:dc.h,correct:askText?'tap':'ignore',color:'#fff',sub:askText?'文字が「'+tc.n+'」ならタップ！':'色が「'+tc.n+'」ならタップ！'};
+  }
+
+  function getChallenge(){
+    const pool=['reverseTap','math'];
+    if(score>=5)pool.push('dir');
+    if(score>=10)pool.push('stroop');
+    const t=pool[Math.random()*pool.length|0];
+    return{reverseTap:genReverseTap,math:genMath,dir:genReverseDir,stroop:genStroop}[t]();
+  }
+
+  function showFeedback(type,text){
+    const fb=$('feedback');
+    fb.className='feedback visible '+(type==='ok'?'ok':'miss');
+    fb.textContent=text;
+    if(type==='miss'){
+      $('app').classList.add('shake');
+      flash.style.background='rgba(255,59,92,0.3)';
+      setTimeout(()=>{$('app').classList.remove('shake');flash.style.background='transparent'},300);
+    }else{
+      flash.style.background='rgba(0,229,160,0.15)';
+      setTimeout(()=>flash.style.background='transparent',200);
+    }
+    clearTimeout(fbTimer);
+    fbTimer=setTimeout(()=>fb.classList.remove('visible'),600);
+  }
+
+  function updateHUD(){
+    $('hud-score').textContent=score;
+    $('hud-timer').textContent=timeLeft;
+    $('hud-timer').className='timer'+(timeLeft<=10?' urgent':'');
+    const pct=(timeLeft/DURATION)*100;
+    const bar=$('time-bar');
+    bar.style.width=pct+'%';
+    bar.className='time-bar'+(timeLeft<=10?' urgent':'');
+    for(let i=0;i<MAX_MISS;i++){
+      $('life'+i).className='life'+(i<misses?' lost':'');
+    }
+    const cd=$('combo-display');
+    if(combo>=3){cd.textContent=combo+' COMBO';cd.classList.add('visible')}
+    else cd.classList.remove('visible');
+  }
+
+  function renderChallenge(){
+    const c=challenge;
+    $('challenge-sub').textContent=c.sub||'';
+    const ct=$('challenge-text');
+    ct.textContent=c.text;
+    ct.style.color=c.type==='stroop'?c.stroopColor:c.color;
+    ct.style.textShadow='0 0 30px '+c.color+'30';
+    const dg=$('dir-grid');
+    const hint=$('tap-hint');
+    if(c.type==='dir'){dg.style.display='grid';hint.style.display='none'}
+    else{dg.style.display='none';hint.style.display='block'}
+    $('challenge-area').style.animation='none';
+    void $('challenge-area').offsetHeight;
+    $('challenge-area').style.animation='popIn .2s ease-out';
+  }
+
+  function endGame(){
+    clearInterval(gameTimer);
+    clearTimeout(challengeTimer);
+    if(score>bestScore){
+      bestScore=score;
+      try{localStorage.setItem('gn_best',bestScore)}catch(e){}
+    }
+    const rank=score>=30?'S':score>=20?'A':score>=15?'B':score>=10?'C':'D';
+    const rc={S:'#ffb800',A:'#00e5a0',B:'#3b82f6',C:'#a78bfa',D:'#666'}[rank];
+    $('result-label').textContent=misses>=MAX_MISS?'BRAIN CRASHED':'TIME UP';
+    const rr=$('result-rank');rr.textContent=rank;rr.style.color=rc;rr.style.textShadow='0 0 60px '+rc+'40';
+    $('result-score').innerHTML=score+'<span> pt</span>';
+    $('result-stats').innerHTML='最大コンボ: <span style="color:#ffb800">'+maxCombo+'</span><br>ミス: <span style="color:#ff3b5c">'+misses+'</span> / '+MAX_MISS+'<br>残り時間: <span style="color:#00e5a0">'+timeLeft+'秒</span>';
+    showScreen('result');
+  }
+
+  function nextChallenge(){
+    challenge=getChallenge();
+    answered=false;
+    renderChallenge();
+    const spd=Math.max(1000,2500-score*60);
+    clearTimeout(challengeTimer);
+    challengeTimer=setTimeout(()=>{
+      if(answered)return;
+      answered=true;
+      if(challenge.correct==='tap'||challenge.type==='dir'){
+        misses++;combo=0;
+        showFeedback('miss','TIME OUT!');
+        updateHUD();
+        if(misses>=MAX_MISS){endGame();return}
+      }else{
+        score++;combo++;if(combo>maxCombo)maxCombo=combo;
+        showFeedback('ok','NICE!');
+        updateHUD();
+      }
+      nextChallenge();
+    },spd);
+  }
+
+  function handleAnswer(action){
+    if(answered||!challenge)return;
+    answered=true;
+    clearTimeout(challengeTimer);
+    if(action===challenge.correct){
+      score++;combo++;if(combo>maxCombo)maxCombo=combo;
+      showFeedback('ok',combo>=5?combo+'COMBO!':'GOOD!');
+    }else{
+      misses++;combo=0;
+      showFeedback('miss',challenge.type==='dir'?'逆だろ！':'MISS!');
+    }
+    updateHUD();
+    if(misses>=MAX_MISS){endGame();return}
+    nextChallenge();
+  }
+
+  function startGame(){
+    score=0;misses=0;timeLeft=DURATION;combo=0;maxCombo=0;answered=false;
+    updateHUD();
+    showScreen('game');
+    nextChallenge();
+    clearInterval(gameTimer);
+    gameTimer=setInterval(()=>{
+      timeLeft--;
+      updateHUD();
+      if(timeLeft<=0){endGame()}
+    },1000);
+  }
+
+  // Events
+  $('start-btn').addEventListener('click',startGame);
+  $('retry-btn').addEventListener('click',startGame);
+  $('back-btn').addEventListener('click',()=>{
+    if(bestScore>0){$('best-label').style.display='block';$('best-val').textContent=bestScore}
+    showScreen('title');
+  });
+  $('share-btn').addEventListener('click',()=>{
+    const rank=score>=30?'S':score>=20?'A':score>=15?'B':score>=10?'C':'D';
+    const txt='【逆脳 -GyakuNou-】\nスコア: '+score+' | ランク: '+rank+'\n最大コンボ: '+maxCombo+' | ミス: '+misses+'\n🧠💥 脳がバグるゲーム';
+    if(navigator.share){navigator.share({text:txt})}
+    else{navigator.clipboard.writeText(txt).then(()=>alert('コピーしました！'))}
+  });
+
+  // Game tap
+  $('game-screen').addEventListener('click',function(e){
+    if(e.target.classList.contains('dir-btn'))return;
+    if(challenge&&challenge.type!=='dir')handleAnswer('tap');
+  });
+
+  // Direction buttons
+  document.querySelectorAll('.dir-btn').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      handleAnswer(this.dataset.dir);
+    });
+  });
+
+  // Load best
+  try{const b=localStorage.getItem('gn_best');if(b){bestScore=+b;$('best-label').style.display='block';$('best-val').textContent=bestScore}}catch(e){}
+})();
+</script>
+</body>
+</html>
